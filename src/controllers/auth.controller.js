@@ -1,24 +1,88 @@
 const userModel=require("../models/user.model");
+const bcrypt=require("bcryptjs");
+const jwt=require("jsonwebtoken");
+
+/**
+ * @route POST /api/auth/register
+ * @description Register a new user, expects {username, email, password} in request body
+ * @access Public
+ */
 
 
 async function registerUserController(req,res){
-    try {
-        const {username,email,password}=req.body;
-        if(!username || !email || !password){
-            return res.status(400).json({error:'All fields are required'});
-        }
-        // Check if user already exists
-        const existingUser=await userModel.findOne({email});
-        if(existingUser){
-            return res.status(400).json({error:'Email already registered'});
-        }
-        // Create new user
-        const newUser=new userModel({username,email,password});
-        await newUser.save();
-        res.json({message:'User registered successfully'});
-    } catch (error) {
-        res.status(500).json({error:'Server error'});
+    const {username,email,password}=req.body;
+
+    if(!username || !email || !password){
+        return res.status(400).json({message:'All fields are required'});
     }
+
+    const isUserAlreadyExist=await userModel.findOne({
+        $or:[
+            {email},
+            {username}
+        ]
+    });
+    
+    if(isUserAlreadyExist){
+        return res.status(400).json({message:'User already exists'});
+    }   
+
+    const hash=await bcrypt.hash(password,10);
+
+    const user=new userModel({
+        username,
+        email,
+        password:hash
+    });
+
+    const token=jwt.sign({
+        id:user._id,
+        username:user.username,
+       },process.env.JWT_SECRET,{
+        expiresIn:'1d'
+    });
+
+    res.cookie("token",token);
+
+    res.status(201).json({message:'User registered successfully',user:{
+        id:user._id,
+        username:user.username,
+        email:user.email
+    }});
+
+
+
 }
 
-module.exports={registerUserController};
+
+async function loginUserController(req,res){
+    const {email,password}=req.body;
+    const user=await userModel.findOne({email});
+    if(!user){
+        return res.status(400).json({message:'Invalid credentials'});
+    }
+    const isPasswordValid=await bcrypt.compare(password,user.password);
+    if(!isPasswordValid){
+        return res.status(400).json({message:'Invalid credentials'});
+    }
+
+    const token=jwt.sign({
+        id:user._id,
+        username:user.username,
+       },process.env.JWT_SECRET,{
+        expiresIn:'1d'
+    });
+
+    res.cookie("token",token);
+
+    res.json({message:'Login successful',user:{
+        id:user._id,
+        username:user.username,
+        email:user.email
+    }});
+
+
+}
+
+
+module.exports={registerUserController,loginUserController};
