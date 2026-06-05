@@ -1,16 +1,24 @@
-import React from 'react'
+import React from "react";
 import "../auth.form.scss";
+import { useNavigate, Link } from "react-router";
 
 const Login = () => {
-     const handleSubmit = async (e) => {
-       e.preventDefault();
-     
-     };
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // Login logic here
+
+    navigate("/dashboard");
+  };
+
   return (
     <main>
       <div className="form-container">
         <h1>Login</h1>
-        <form action="">
+
+        <form onSubmit={handleSubmit}>
           <div className="input-group">
             <label htmlFor="email">Email</label>
             <input
@@ -20,6 +28,7 @@ const Login = () => {
               placeholder="Enter email address"
             />
           </div>
+
           <div className="input-group">
             <label htmlFor="password">Password</label>
             <input
@@ -29,11 +38,18 @@ const Login = () => {
               placeholder="Enter password"
             />
           </div>
-            <button className="button primary-button">Login</button>
+
+          <button type="submit" className="button primary-button">
+            Login
+          </button>
         </form>
+
+        <p>
+          Don't have an account? <Link to="/register">Register</Link>
+        </p>
       </div>
     </main>
   );
-}
+};
 
-export default Login
+export default Login;
