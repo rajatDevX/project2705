@@ -17,9 +17,10 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: (
-      <Protected>
-        <Home />
-      </Protected>
+      // <Protected>
+      //   <Home />
+      // </Protected>
+      <h1>Welcome to home page</h1>
     ),
   },
 ]);
