@@ -120,8 +120,8 @@
 // }
 
 // export default App
-import {Router, RouterProvider} from "react-router";
-import router from "./app.routes";
+import { RouterProvider } from "react-router";
+import { router } from "./app.routes";
 import {AuthProvider} from "./features/auth/auth.context";
 
 
