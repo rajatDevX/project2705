@@ -1,10 +1,9 @@
-const {GoogleGenAI}=require("@google/genai");
-const {z} =require("zod");
+const { GoogleGenAI } = require("@google/genai");
+const { z } = require("zod");
 
-const ai=new GoogleGenAI({
-    apiKey:process.env.GOOGLE_GENAI_API_KEY
-})
-
+const ai = new GoogleGenAI({
+  apiKey: process.env.GOOGLE_GENAI_API_KEY,
+});
 
 const interviewReportSchema = z.object({
   matchScore: z
@@ -20,9 +19,7 @@ const interviewReportSchema = z.object({
           .describe("The technical question can be asked in the interview"),
         intention: z
           .string()
-          .describe(
-            "The intention of interviewer behind asking this question",
-          ),
+          .describe("The intention of interviewer behind asking this question"),
         answer: z
           .string()
           .describe(
@@ -41,9 +38,7 @@ const interviewReportSchema = z.object({
           .describe("The behavioral question can be asked in the interview"),
         intention: z
           .string()
-          .describe(
-            "The intention of interviewer behind asking this question",
-          ),
+          .describe("The intention of interviewer behind asking this question"),
         answer: z
           .string()
           .describe(
@@ -57,9 +52,7 @@ const interviewReportSchema = z.object({
   skillGaps: z
     .array(
       z.object({
-        skill: z
-          .string()
-          .describe("The skill which the candidate is lacking"),
+        skill: z.string().describe("The skill which the candidate is lacking"),
         severity: z
           .enum(["low", "medium", "high"])
           .describe(
@@ -98,27 +91,27 @@ const interviewReportSchema = z.object({
     ),
 });
 
- async function generateInterviewReport({
-   resume,
-   selfDescription,
-   jobDescription,
- }) {
-   const prompt = `Generate an interview report for a candidate with the following details:
+async function generateInterviewReport({
+  resume,
+  selfDescription,
+  jobDescription,
+}) {
+  const prompt = `Generate an interview report for a candidate with the following details:
                         Resume: ${resume}
                         Self Description: ${selfDescription}
                         Job Description: ${jobDescription}
 `;
 
-   const response = await ai.models.generateContent({
-     model: "gemini-2.5-flash-preview",
-     contents: prompt,
-     config: {
-       responseMimeType: "application/json",
-       responseSchema: zodToJsonSchema(interviewReportSchema),
-     },
-   });
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash-preview",
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: zodToJsonSchema(interviewReportSchema),
+    },
+  });
 
-   return JSON.parse(response.text);
- }
+  return JSON.parse(response.text);
+}
 
-module.exports=invokeGeminiAi
+module.exports = invokeGeminiAi;
